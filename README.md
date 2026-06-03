@@ -1,6 +1,12 @@
 # Code Weaver Kit
 
-A VS Code extension to organize and align code selections.
+<p align="center">
+  <img src="./images/icon.png" style="width: 250px; height: 250px" /></a>
+</p>
+
+VS Code extension to help organize and align code, commands and text.
+
+**Disclaimer:** This tool is based on my personal needs for indenting SQL DML's and Pascal code.
 
 # Commands
 
@@ -28,25 +34,93 @@ example5,
 
 ### Align by Separator
 
-Aligns selected lines by a common separator character.
+Aligns selected lines by a common separator character. Supports multiple separators per line and two alignment directions.
 
 Input:
 
 ```
-exam = 1;
-examp = 2;
-example = 3;
-ex = 4;
+firstName = "Alice";
+lastName = "Smith";
+age = 30;
+city = "London";
 ```
 
-Aligned by `=`:
+**Left** (default) — content padded to the right, separator pushed out:
 
 ```
-exam   = 1;
-examp  = 2;
-example= 3;
-ex     = 4;
+firstName= "Alice";
+lastName = "Smith";
+age      = 30;
+city     = "London";
 ```
+
+**Right** — content pushed to the right, separator flush after it:
+
+```
+firstName= "Alice";
+ lastName= "Smith";
+      age= 30;
+     city= "London";
+```
+
+When lines contain multiple occurrences of the separator, each column is aligned independently.
+
+Input:
+
+```
+id, name, email,
+userId, firstName, address,
+accountId, lastName, phone,
+```
+
+**Left** aligned by `,`:
+
+```
+id       , name     , email  ,
+userId   , firstName, address,
+accountId, lastName , phone  ,
+```
+
+**Right** aligned by `,`:
+
+```
+       id,      name,   email,
+   userId, firstName, address,
+accountId,  lastName,   phone,
+```
+
+### Remove Blank Lines
+
+Removes all blank lines from the selection, ignoring lines that contain only spaces or tabs.
+
+Input:
+
+```
+name = "Alice";
+age = 30;
+
+city = "London";
+
+email = "alice@example.com";
+```
+
+Output:
+
+```
+name = "Alice";
+age = 30;
+city = "London";
+email = "alice@example.com";
+```
+
+## Changelog
+
+### 0.0.3
+
+- **New Icon**
+- **Remove Blank Lines**: new command that removes blank lines from the selection (lines with only spaces or tabs are also removed).
+- **Align by Separator**: added `left`/`right` alignment direction parameter.
+- **Align by Separator**: now aligns all occurrences of the separator per line (multi-column support).
 
 ## License
 

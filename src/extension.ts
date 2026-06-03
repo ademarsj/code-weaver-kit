@@ -2,11 +2,13 @@ import * as vscode from "vscode";
 import { detectSeparator } from "./utils/detectSeparator";
 import { getActiveEditor, getSelectedLines } from "./utils/vscode-text";
 import { organizeInColumns } from "./utils/organizeInColumns";
-import { alignBySeparator } from "./utils/alignBySeparator";
+import { alignBySeparator, PaddingDir } from "./utils/alignBySeparator";
+import { removeBlankLines } from "./utils/removeBlankLines";
 
 export function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(registerOrganizeInColumns());
   context.subscriptions.push(registerAlignBySeparator());
+  context.subscriptions.push(registerRemoveBlankLines());
 }
 
 function registerOrganizeInColumns(): vscode.Disposable {
@@ -30,9 +32,7 @@ function registerOrganizeInColumns(): vscode.Disposable {
         placeHolder: "2",
         validateInput: (value) => {
           const n = parseInt(value);
-          return isNaN(n) || n < 1
-            ? "Enter a positive integer."
-            : null;
+          return isNaN(n) || n < 1 ? "Enter a positive integer." : null;
         },
       });
 
@@ -41,7 +41,10 @@ function registerOrganizeInColumns(): vscode.Disposable {
       }
 
       const selectedText = editor.document.getText(selection);
-      const result = organizeInColumns(selectedText.split("\n"), parseInt(input));
+      const result = organizeInColumns(
+        selectedText.split("\n"),
+        parseInt(input),
+      );
 
       editor.edit((editBuilder) => {
         editBuilder.replace(selection, result);
@@ -80,7 +83,18 @@ function registerAlignBySeparator(): vscode.Disposable {
         return;
       }
 
-      const result = alignBySeparator(lines, separator);
+      const paddingDirection =
+        (await vscode.window.showQuickPick(["left", "right"], {
+          canPickMany: false,
+          prompt: "Padding direction",
+          placeHolder: "left",
+        })) || "left";
+
+      const result = alignBySeparator(
+        lines,
+        separator,
+        paddingDirection as PaddingDir,
+      );
 
       if (result === null) {
         vscode.window.showErrorMessage(
@@ -88,6 +102,32 @@ function registerAlignBySeparator(): vscode.Disposable {
         );
         return;
       }
+
+      editor.edit((editBuilder) => {
+        editBuilder.replace(selection, result);
+      });
+    },
+  );
+}
+
+function registerRemoveBlankLines(): vscode.Disposable {
+  return vscode.commands.registerCommand(
+    "code-weaver-kit.removeBlankLines",
+    () => {
+      const editor = getActiveEditor();
+
+      if (!editor) {
+        return;
+      }
+
+      const selection = getSelectedLines(editor);
+
+      if (!selection) {
+        return;
+      }
+
+      const selectedText = editor.document.getText(selection);
+      const result = removeBlankLines(selectedText.split("\n")).join("\n");
 
       editor.edit((editBuilder) => {
         editBuilder.replace(selection, result);

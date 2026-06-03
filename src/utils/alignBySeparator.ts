@@ -1,29 +1,43 @@
-export function alignBySeparator(lines: string[], separator: string): string | null {
-  const parts = lines.map((line) => {
-    const idx = line.indexOf(separator);
-    if (idx === -1) {
-      return null;
-    }
-    return {
-      left: line.substring(0, idx).trimEnd(),
-      right: line.substring(idx),
-    };
-  });
+export type PaddingDir = "left" | "right";
 
-  const validParts = parts.filter(
-    (p): p is { left: string; right: string } => p !== null,
+export function alignBySeparator(
+  lines: string[],
+  separator: string,
+  align: PaddingDir = "left",
+): string | null {
+  const splitLines = lines.map((line) =>
+    line.split(separator).map((p) => p.trim()),
   );
 
-  if (validParts.length === 0) {
+  const maxCols = Math.max(...splitLines.map((parts) => parts.length));
+
+  if (maxCols <= 1) {
     return null;
   }
 
-  const maxLeft = Math.max(...validParts.map((p) => p.left.length));
+  const colWidths: number[] = [];
+  for (let col = 0; col < maxCols - 1; col++) {
+    const widths = splitLines
+      .filter((parts) => parts.length >= col + 2)
+      .map((parts) => parts[col].length);
+    colWidths[col] = widths.length > 0 ? Math.max(...widths) : 0;
+  }
 
-  return lines
-    .map((line, i) => {
-      const p = parts[i];
-      return p ? p.left.padEnd(maxLeft) + p.right : line;
-    })
+  return splitLines
+    .map((parts) =>
+      parts
+        .map((part, j) => {
+          if (j < parts.length - 1) {
+            const padded =
+              align === "right"
+                ? part.padStart(colWidths[j])
+                : part.padEnd(colWidths[j]);
+            return padded + separator + " ";
+          }
+          return part;
+        })
+        .join("")
+        .trimEnd(),
+    )
     .join("\n");
 }

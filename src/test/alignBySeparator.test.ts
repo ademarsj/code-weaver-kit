@@ -40,9 +40,27 @@ suite("alignBySeparator", () => {
     assert.strictEqual(result, "ab= 1\ncd= 2");
   });
 
-  test("uses the first occurrence of the separator in each line", () => {
+  test("aligns all occurrences of the separator in each line", () => {
     const lines = ["a = b = c", "x = y"];
     const result = alignBySeparator(lines, "=");
-    assert.strictEqual(result, "a= b = c\nx= y");
+    assert.strictEqual(result, "a= b= c\nx= y");
+  });
+
+  test("aligns multiple columns by comma", () => {
+    const lines = ["a, b, c", "dd, ee, fff"];
+    const result = alignBySeparator(lines, ",");
+    assert.strictEqual(result, "a , b , c\ndd, ee, fff");
+  });
+
+  test("align right — single column", () => {
+    const lines = ["exam = 1;", "examp = 2;", "example = 3;"];
+    const result = alignBySeparator(lines, "=", "right");
+    assert.strictEqual(result, "   exam= 1;\n  examp= 2;\nexample= 3;");
+  });
+
+  test("align right — multiple columns", () => {
+    const lines = ["a, b, c", "dd, ee, fff"];
+    const result = alignBySeparator(lines, ",", "right");
+    assert.strictEqual(result, " a,  b, c\ndd, ee, fff");
   });
 });

@@ -1,10 +1,16 @@
 {
   "name": "code-weaver-kit",
   "displayName": "code-weaver-kit",
+  "publisher": "ademarsj",
+  "icon": "images/icon.png",
   "description": "Organize and align code selections in VS Code",
-  "version": "0.0.1",
+  "version": "0.0.3",
   "engines": {
     "vscode": "^1.110.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ademarsj/code-weaver-kit"
   },
   "categories": [
     "Formatters"
@@ -20,6 +26,10 @@
       {
         "command": "code-weaver-kit.alignBySeparator",
         "title": "Code Weaver Kit: Align by separator"
+      },
+      {
+        "command": "code-weaver-kit.removeBlankLines",
+        "title": "Code Weaver Kit: Remove blank lines"
       }
     ]
   },
